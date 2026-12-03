@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회계 기본이론 · 학교회계 기초 연수</title>
+<style>
+  :root{
+    --navy:#23294A;
+    --accent:#7180CB;
+    --gray:#636573;
+    --soft:#E9EAF5;
+    --tint:#F6F6FE;
+    --white:#FFFFFF;
+    --ok:#2F7D5B;
+    --no:#B24A4A;
+    --radius:14px;
+    --font:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font);
+    background:var(--accent);
+    color:var(--navy);
+    line-height:1.6;
+    word-break:keep-all;
+    -webkit-text-size-adjust:100%;
+    min-height:100vh;
+    display:flex;flex-direction:column;
+  }
+  button{font-family:inherit}
+  .progress{height:5px;background:rgba(255,255,255,.35)}
+  .progress span{display:block;height:100%;width:0;background:var(--white);transition:width .3s}
+
+  main{flex:1;display:flex;justify-content:center;padding:18px 14px 96px}
+  .slide{
+    display:none;width:100%;max-width:1040px;
+    background:var(--white);border-radius:6px;
+    padding:28px 22px 22px;
+    box-shadow:0 6px 24px rgba(35,41,74,.18);
+    flex-direction:column;
+  }
+  .slide.active{display:flex;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* 공통 머리 */
+  .kicker{color:var(--accent);text-align:center;font-size:1rem;letter-spacing:.02em}
+  h1.title{margin:.1em 0 .35em;text-align:center;font-weight:700;font-size:clamp(1.6rem,5.2vw,2.6rem);line-height:1.3}
+  .rule{border:0;border-top:1.5px solid var(--accent);margin:0 0 16px}
+  .lead{text-align:center;font-size:clamp(1rem,2.6vw,1.15rem);margin:0 0 6px}
+  .lead.sub{color:var(--accent);margin-top:0}
+  .body{flex:1;margin-top:14px}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:10px;border-top:1px solid var(--soft);color:var(--accent);font-size:.85rem}
+  .caption{text-align:center;font-size:.9rem;color:var(--navy);margin-top:16px}
+  .hint{text-align:center;font-size:.85rem;color:var(--gray);margin:4px 0 10px}
+  .hint::before{content:"👆 "}
+
+  /* 표지 */
+  .cover{justify-content:space-between;min-height:70vh}
+  .cover .top{display:flex;justify-content:space-between;font-size:.85rem;gap:10px}
+  .cover .center{text-align:center;padding:30px 0}
+  .chip{display:inline-block;background:var(--accent);color:var(--white);border-radius:999px;padding:4px 18px;font-weight:600;font-size:.95rem}
+  .cover h2{font-weight:400;font-size:clamp(1.25rem,4.4vw,2.1rem);margin:.7em 0 .1em}
+  .cover h1{font-weight:600;font-size:clamp(2.4rem,9vw,4.6rem);margin:0 0 .5em;line-height:1.2}
+  .cover p{margin:0}
+  .cover .foot{justify-content:center;border-top:0}
+
+  /* 카드 그리드 */
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:var(--soft);border-radius:var(--radius);padding:18px 16px;text-align:center}
+  .card.strong{background:var(--accent);color:var(--white)}
+  .card .label{color:var(--accent);font-weight:600;font-size:1.05rem}
+  .card .big{font-weight:700;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.1}
+  .card .txt{color:var(--gray);font-size:1.02rem;margin-top:6px}
+  .card.strong .label,.card.strong .txt{color:var(--white)}
+
+  /* 눌러서 펼치기 */
+  .reveal{
+    width:100%;border:0;cursor:pointer;background:var(--soft);color:var(--navy);
+    border-radius:var(--radius);padding:18px 14px;text-align:center;font-size:1rem;
+    transition:background .2s, transform .1s;position:relative;min-height:120px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  }
+  .reveal:active{transform:scale(.98)}
+  .reveal:focus-visible,.opt:focus-visible,.nav button:focus-visible,.seq-btn:focus-visible,.check input:focus-visible+span{outline:3px solid var(--navy);outline-offset:2px}
+  .reveal .front{font-weight:600;font-size:1.25rem}
+  .reveal .tag{color:var(--accent);font-weight:600;font-size:.95rem}
+  .reveal .back{display:none;color:var(--gray);font-size:1.02rem;border-top:1px dashed var(--accent);padding-top:8px;margin-top:4px;width:100%}
+  .reveal .more{font-size:.8rem;color:var(--accent)}
+  .reveal[aria-expanded="true"]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--accent)}
+  .reveal[aria-expanded="true"] .back{display:block}
+  .reveal[aria-expanded="true"] .more{display:none}
+  .reveal.big-answer .back{font-weight:700;font-size:clamp(2rem,6vw,3rem);color:var(--navy);border-top:0}
+
+  /* 비교 표 */
+  .compare{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+  .compare .left{background:var(--accent);color:var(--tint);border-radius:8px;padding:14px;display:flex;align-items:center;justify-content:center;text-align:center}
+  .compare .arrow{display:flex;align-items:center;color:var(--navy);font-weight:700}
+  .compare .reveal{min-height:64px;border-radius:8px;background:var(--tint)}
+  .compare .reveal .back{border-top:0;padding-top:0;color:var(--navy)}
+  .compare .reveal[aria-expanded="true"] .front{display:none}
+  .colhead{font-size:.9rem;color:var(--accent);text-align:center;font-weight:600}
+
+  /* 세입·세출 구조 */
+  .struct{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .struct .cell{background:var(--tint);border-radius:8px;padding:12px 8px;text-align:center;color:var(--gray);font-size:.98rem;display:flex;align-items:center;justify-content:center}
+  .struct .down{text-align:center;color:var(--navy);font-weight:700}
+  .struct .base{background:var(--accent);color:var(--white);border-radius:8px;padding:12px 8px;text-align:center}
+  .struct .base small{display:block;font-size:.85rem;opacity:.9}
+  .struct .base b{font-weight:600;font-size:1.1rem}
+
+  /* 흐름 */
+  .flow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+  .flow .step{background:var(--soft);border-radius:var(--radius);padding:14px 18px;text-align:center;min-width:130px}
+  .flow .step small{display:block;color:var(--gray);font-size:.9rem}
+  .flow .step b{color:var(--accent);font-weight:600;font-size:1.25rem}
+  .flow .arr{color:var(--navy);font-weight:700}
+
+  /* 목적 외 사용 금지 */
+  .statement{border-left:5px solid var(--accent);background:var(--tint);padding:14px 16px;border-radius:6px;color:var(--accent);font-size:1.1rem;margin-bottom:10px}
+  .statement b{margin-right:6px}
+  .notebox{background:var(--accent);color:var(--tint);border-radius:8px;padding:14px 16px;font-weight:600;text-align:center}
+
+  /* OX */
+  .ox{background:var(--soft);border-radius:var(--radius);padding:18px 16px;text-align:center;display:flex;flex-direction:column}
+  .ox.mid{background:var(--accent);color:var(--white)}
+  .ox .label{font-weight:600;font-size:1.35rem;color:var(--accent)}
+  .ox.mid .label{color:var(--white)}
+  .ox .q{color:var(--gray);font-size:1.05rem;margin:8px 0 12px}
+  .ox.mid .q{color:var(--white)}
+  .ox .btns{display:flex;gap:10px;justify-content:center}
+  .opt{
+    cursor:pointer;border:2px solid var(--accent);background:var(--white);color:var(--navy);
+    border-radius:10px;padding:10px 14px;font-size:1.05rem;font-weight:600;min-height:48px;
+  }
+  .ox .opt{width:72px;font-size:1.4rem}
+  .opt:disabled{cursor:default}
+  .opt.correct{background:var(--ok);border-color:var(--ok);color:#fff}
+  .opt.wrong{background:var(--no);border-color:var(--no);color:#fff}
+  .feedback{display:none;margin-top:12px;text-align:left;background:var(--white);color:var(--navy);border-radius:8px;padding:10px 12px;font-size:.98rem}
+  .feedback.show{display:block}
+  .feedback .verdict{font-weight:700;display:block;margin-bottom:2px}
+  .feedback .verdict.good{color:var(--ok)}
+  .feedback .verdict.bad{color:var(--no)}
+
+  /* 순서 맞히기 */
+  .seq-target{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:86px;align-items:center;background:var(--tint);border-radius:var(--radius);padding:12px;margin-bottom:12px}
+  .seq-slot{background:var(--accent);color:var(--tint);border-radius:999px;padding:10px 16px;text-align:center;min-width:92px}
+  .seq-slot b{display:block;font-weight:600}
+  .seq-slot small{font-size:.85rem}
+  .seq-slot.last{background:var(--white);color:var(--navy);box-shadow:inset 0 0 0 4px var(--accent)}
+  .seq-empty{color:var(--gray);font-size:.95rem}
+  .seq-pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .seq-btn{cursor:pointer;border:2px solid var(--accent);background:var(--white);color:var(--navy);border-radius:999px;padding:10px 20px;font-size:1.05rem;font-weight:600;min-height:48px}
+  .seq-btn.shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .seq-msg{text-align:center;min-height:1.6em;margin-top:10px;font-weight:600}
+  .link-btn{display:block;margin:8px auto 0;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:.95rem}
+
+  /* 체크리스트 */
+  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .check{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:var(--radius);padding:14px 16px;cursor:pointer}
+  .check input{position:absolute;opacity:0;width:1px;height:1px}
+  .check .box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--accent);background:var(--white);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin-top:2px}
+  .check input:checked + .box{background:var(--accent)}
+  .check input:checked + .box::after{content:"✓"}
+  .check .num{color:var(--accent);font-weight:600;font-size:1.3rem;margin-right:6px}
+  .check .ttl{font-weight:600;font-size:1.15rem}
+  .check .desc{display:block;color:var(--gray);font-size:1rem}
+  .check.done{background:var(--tint);box-shadow:inset 0 0 0 2px var(--accent)}
+  .count{text-align:center;color:var(--accent);font-weight:600;margin-top:10px}
+
+  /* 다짐 */
+  .pledge{margin-top:18px;background:var(--tint);border-radius:var(--radius);padding:16px}
+  .pledge label{font-weight:600;display:block;margin-bottom:8px}
+  .pledge .row{display:flex;gap:8px;flex-wrap:wrap}
+  .pledge input[type=text]{flex:1;min-width:200px;font-family:inherit;font-size:16px;padding:12px;border:2px solid var(--accent);border-radius:10px;color:var(--navy)}
+  .pledge button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:600;cursor:pointer;min-height:48px}
+  .pledge .note{font-size:.85rem;color:var(--gray);margin-top:8px}
+  .pledge-card{display:none;margin-top:12px;background:var(--accent);color:#fff;border-radius:10px;padding:14px 16px;font-size:1.1rem}
+  .pledge-card.show{display:block}
+  .pledge-card small{display:block;opacity:.85;font-size:.85rem}
+
+  /* 질의응답 */
+  .qa{justify-content:space-between;min-height:70vh}
+  .qa .top{display:flex;justify-content:space-between;font-size:.85rem}
+  .qa .center{text-align:center;padding:24px 0}
+  .qa .center h1{font-size:clamp(3rem,11vw,5.5rem);font-weight:600;margin:.1em 0 0;line-height:1.15}
+  .qa .center h2{font-size:clamp(1.3rem,4.6vw,2.4rem);font-weight:400;margin:.2em 0 .8em}
+  .qa .ref{text-align:center;font-size:1.02rem}
+
+  /* 확인 문제 */
+  .quiz{display:grid;gap:16px}
+  .qcard{background:var(--soft);border-radius:var(--radius);padding:16px}
+  .qcard .qn{color:var(--accent);font-weight:700}
+  .qcard .qt{font-weight:600;font-size:1.1rem;margin:4px 0 12px}
+  .qcard .opts{display:grid;gap:8px}
+  .qcard .opt{text-align:left;font-weight:500}
+  .score{text-align:center;font-weight:700;font-size:1.2rem;color:var(--navy);margin-top:16px;min-height:1.5em}
+
+  /* 아래 이동 막대 */
+  .nav{
+    position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
+  }
+  .nav button{background:var(--white);color:var(--navy);border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:700;min-width:96px;min-height:48px;cursor:pointer}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .page{font-size:.95rem;text-align:center}
+
+  @media (max-width:640px){
+    main{padding:10px 8px 92px}
+    .slide{padding:22px 14px 16px}
+    .compare{grid-template-columns:1fr;gap:6px}
+    .compare .arrow{justify-content:center;transform:rotate(90deg);height:18px}
+    .compare .colhead.r{display:none}
+    .compare .pair-gap{height:8px}
+    .struct{grid-template-columns:1fr}
+    .struct .group{display:grid;gap:8px;background:var(--white)}
+    .flow{flex-direction:column}
+    .flow .arr{transform:rotate(90deg)}
+    .flow .step{width:100%}
+    .cover .top{font-size:.78rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" aria-label="1장">
+  <div class="top"><span>학교회계 기초 연수</span><span>발령 1년차 주무관 대상</span></div>
+  <div class="center">
+    <span class="chip">도입 · 50분 연수</span>
+    <h2>내가 쓰는 학교 돈은 모두 기록된다</h2>
+    <h1>회계 기본이론</h1>
+    <p>학교에서 쓰는 돈은 하나도 빠짐없이 기록되고, 그 기록이 결산과 감사로 이어진다.</p>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" aria-label="2장">
+  <div class="kicker">도입</div>
+  <h1 class="title">오늘의 학습목표</h1>
+  <hr class="rule">
+  <p class="lead">오늘이 끝나면 학교회계의 기본 원칙을 설명하고, 예산과 지출의 절차를 사례에 적용할 수 있다.</p>
+  <div class="body grid g2">
+    <div class="card">
+      <div class="label">학습목표 1</div>
+      <div class="big">01</div>
+      <div class="txt">학교회계의 개요와 기본 원칙(회계연도 독립, 예산총계주의, 목적 외 사용 금지)을 설명할 수 있다.</div>
+    </div>
+    <div class="card">
+      <div class="label">학습목표 2</div>
+      <div class="big">02</div>
+      <div class="txt">예산 편성부터 결산까지의 흐름과 지출 절차를 순서대로 말하고, 사례에 적용할 수 있다.</div>
+    </div>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>02</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" aria-label="3장">
+  <div class="kicker">도입 · [참여]</div>
+  <h1 class="title">OX 퀴즈: 이 지출, 해도 될까?</h1>
+  <hr class="rule">
+  <p class="lead">지출 사례 세 가지를 보고 O인지 X인지 손을 들어 답해 봅시다.</p>
+  <p class="hint">O 또는 X를 누르면 바로 해설이 나옵니다.</p>
+  <div class="body grid g3">
+    <div class="ox" data-ox data-answer="X"
+         data-why="회계연도 독립의 원칙: 그 해 경비는 그 해 세입으로 충당한다. (7장)">
+      <div class="label">사례 1</div>
+      <div class="q">올해 남은 예산, 다음 해에 그대로 써도 될까?</div>
+      <div class="btns"><button class="opt" type="button">O</button><button class="opt" type="button">X</button></div>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+    <div class="ox mid" data-ox data-answer="X"
+         data-why="예산총계주의: 학부모가 낸 돈도 예산에 올린다. (8장)">
+      <div class="label">사례 2</div>
+      <div class="q">학부모가 낸 돈, 예산에 안 올리고 바로 써도 될까?</div>
+      <div class="btns"><button class="opt" type="button">O</button><button class="opt" type="button">X</button></div>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+    <div class="ox" data-ox data-answer="X"
+         data-why="목적 외 사용 금지: 예산은 편성된 목적대로만 쓴다. 다른 곳에 써야 하면, 정해진 범위 안에서 전용 절차를 먼저 거친다. (9장)">
+      <div class="label">사례 3</div>
+      <div class="q">물품 구입 예산으로 회의 간식을 사도 될까?</div>
+      <div class="btns"><button class="opt" type="button">O</button><button class="opt" type="button">X</button></div>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>03</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" aria-label="4장">
+  <div class="kicker">전개 · 개요</div>
+  <h1 class="title">회계란 무엇인가</h1>
+  <hr class="rule">
+  <p class="lead">회계는 돈이 어디서 들어와 어디로 나갔는지 정해진 방식으로 기록하고 알리는 약속이다.</p>
+  <p class="hint">카드를 누르면 설명이 펼쳐집니다.</p>
+  <div class="body grid g4">
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">어디서 들어왔나</span><span class="more">눌러서 펼치기</span><span class="back">수입의 출처와 금액을 빠짐없이 확인한다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">어디로 나갔나</span><span class="more">눌러서 펼치기</span><span class="back">지출의 목적과 금액을 빠짐없이 확인한다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">정해진 방식으로 기록한다</span><span class="more">눌러서 펼치기</span><span class="back">누가 보아도 같은 뜻이 되도록 기록한다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">모두에게 알린다</span><span class="more">눌러서 펼치기</span><span class="back">예산과 결산을 공개하고 보고한다.</span></button>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>04</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" aria-label="5장">
+  <div class="kicker">전개 · 개요</div>
+  <h1 class="title">공공회계와 기업회계</h1>
+  <hr class="rule">
+  <p class="lead">기업회계는 이익을 따지지만, 공공회계는 정해진 예산대로 썼는지를 따진다.</p>
+  <p class="lead sub">왼쪽은 기업회계, 오른쪽은 공공회계</p>
+  <p class="hint">오른쪽 칸을 누르면 공공회계의 답이 나옵니다.</p>
+  <div class="body compare">
+    <div class="colhead">기업회계</div><div></div><div class="colhead r">공공회계</div>
+
+    <div class="left">목적: 이익을 남긴다</div>
+    <div class="arrow">›</div>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">공공회계의 목적은?</span><span class="more">눌러서 펼치기</span><span class="back">목적: 예산을 계획대로 집행한다</span></button>
+
+    <div class="left">질문: 얼마나 벌었나?</div>
+    <div class="arrow">›</div>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">공공회계의 질문은?</span><span class="more">눌러서 펼치기</span><span class="back">질문: 정해진 대로 썼나?</span></button>
+
+    <div class="left">보고: 이익과 손실</div>
+    <div class="arrow">›</div>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front">공공회계의 보고는?</span><span class="more">눌러서 펼치기</span><span class="back">보고: 결산과 공개</span></button>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>05</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" aria-label="6장">
+  <div class="kicker">전개 · 개요</div>
+  <h1 class="title">학교회계의 구조: 세입과 세출</h1>
+  <hr class="rule">
+  <p class="lead">학교회계는 들어오는 돈(세입)과 나가는 돈(세출)으로 나뉘고, 둘은 예산으로 묶인다.</p>
+  <div class="body struct">
+    <div class="group grid">
+      <div class="cell">전입금 · 보조금</div>
+      <div class="cell">학부모 부담 경비 · 사용료 등</div>
+      <div class="down">⌄</div>
+      <div class="base"><small>세입</small><b>들어오는 돈</b></div>
+    </div>
+    <div class="group grid">
+      <div class="cell">세입과 세출을 함께 담은</div>
+      <div class="cell">한 해의 계획</div>
+      <div class="down">⌄</div>
+      <div class="base"><small>예산</small><b>세입 + 세출</b></div>
+    </div>
+    <div class="group grid">
+      <div class="cell">학교 운영에 드는 경비</div>
+      <div class="cell">시설 설치 · 유지 경비</div>
+      <div class="down">⌄</div>
+      <div class="base"><small>세출</small><b>나가는 돈</b></div>
+    </div>
+  </div>
+  <p class="caption">근거: 「초·중등교육법」 제30조의2(학교회계의 설치)</p>
+  <div class="foot"><span>학교회계 기초 연수</span><span>06</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" aria-label="7장">
+  <div class="kicker">전개 · 원리</div>
+  <h1 class="title">회계연도 독립의 원칙</h1>
+  <hr class="rule">
+  <p class="lead">그 해에 쓴 돈은 그 해 예산으로 처리한다.</p>
+  <p class="hint">각 칸을 눌러 설명을 확인하세요.</p>
+  <div class="body grid g3">
+    <button class="reveal" type="button" aria-expanded="false"><span class="front" style="font-size:1.8rem">3월 1일</span><span class="tag">회계연도 시작</span><span class="more">눌러서 펼치기</span><span class="back">학교회계 회계연도는 매년 3월 1일에 시작한다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front" style="font-size:1.8rem">1년</span><span class="tag">회계연도 독립</span><span class="more">눌러서 펼치기</span><span class="back">그 해 경비는 그 해 세입으로 충당한다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="front" style="font-size:1.8rem">2월 말일</span><span class="tag">회계연도 종료</span><span class="more">눌러서 펼치기</span><span class="back">다음 해 2월 말일에 끝난다.</span></button>
+  </div>
+  <p class="caption">근거: 「초·중등교육법」 제30조의3 · 「경상북도 공립학교회계 규칙」(조문 번호 확인 필요)</p>
+  <div class="foot"><span>학교회계 기초 연수</span><span>07</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" aria-label="8장">
+  <div class="kicker">전개 · 원리</div>
+  <h1 class="title">예산총계주의</h1>
+  <hr class="rule">
+  <p class="lead">학교로 들어오고 나가는 모든 돈은 빠짐없이 예산에 올린다.</p>
+  <p class="hint">카드를 누르면 설명이 펼쳐집니다.</p>
+  <div class="body grid g4">
+    <button class="reveal" type="button" aria-expanded="false"><span class="tag">세입 01</span><span class="front">전입금</span><span class="more">눌러서 펼치기</span><span class="back">교육청에서 받는 돈도 예산에 올린다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="tag">세입 02</span><span class="front">학부모 부담 경비</span><span class="more">눌러서 펼치기</span><span class="back">학부모가 낸 돈도 예산에 올린다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="tag">세입 03</span><span class="front">학교발전기금 전입금</span><span class="more">눌러서 펼치기</span><span class="back">기금에서 넘어온 돈도 예산에 올린다.</span></button>
+    <button class="reveal" type="button" aria-expanded="false"><span class="tag">세입 04</span><span class="front">사용료 · 수수료</span><span class="more">눌러서 펼치기</span><span class="back">시설 사용 등으로 받은 돈도 예산에 올린다.</span></button>
+  </div>
+  <p class="caption">근거: 「경상북도 공립학교회계 규칙」(조문 번호 확인 필요) · 세입 항목: 「초·중등교육법」 제30조의2</p>
+  <div class="foot"><span>학교회계 기초 연수</span><span>08</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide" aria-label="9장">
+  <div class="kicker">전개 · 원리</div>
+  <h1 class="title">목적 외 사용 금지와 전용</h1>
+  <hr class="rule">
+  <p class="lead">예산은 편성된 목적대로만 쓰고, 다른 곳에 쓰려면 정해진 전용 절차를 거친다.</p>
+  <div class="body">
+    <div class="statement"><b>01</b>예산은 편성된 목적대로만 쓴다. 남았다고 다른 곳에 바로 쓰면 안 된다.</div>
+    <div class="statement"><b>02</b>다른 곳에 써야 하면, 정해진 범위 안에서 전용 절차를 먼저 거친다.</div>
+    <div class="notebox">전용 범위와 절차: 「경상북도 공립학교회계 규칙」 · 경북 예산편성 기본지침 (확인 필요)</div>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>09</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide" aria-label="10장">
+  <div class="kicker">전개 · 절차</div>
+  <h1 class="title">학교회계의 한 해</h1>
+  <hr class="rule">
+  <p class="lead">예산은 학교운영위원회 심의를 거쳐 확정되고, 한 해 집행한 뒤 결산으로 마무리된다.</p>
+  <div class="body flow">
+    <div class="step"><small>STEP 1</small><b>예산 편성</b></div><span class="arr">›</span>
+    <div class="step"><small>STEP 2</small><b>심의 · 확정</b></div><span class="arr">›</span>
+    <div class="step"><small>STEP 3</small><b>집행</b></div><span class="arr">›</span>
+    <div class="step"><small>STEP 4</small><b>결산</b></div>
+  </div>
+  <p class="caption">예산안 제출 · 심의 · 결산 기한: 「초·중등교육법」 제30조의3</p>
+  <div class="foot"><span>학교회계 기초 연수</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" aria-label="11장">
+  <div class="kicker">전개 · 절차</div>
+  <h1 class="title">지출 절차</h1>
+  <hr class="rule">
+  <p class="lead">돈은 품의, 계약, 검수, 지출결의를 차례로 거친 뒤에야 지급된다.</p>
+  <p class="hint">아래 단계를 순서대로 눌러 보세요.</p>
+  <div class="body">
+    <div class="seq-target" id="seqTarget"><span class="seq-empty">첫 단계는 무엇일까요?</span></div>
+    <div class="seq-pool" id="seqPool"></div>
+    <div class="seq-msg" id="seqMsg" aria-live="polite"></div>
+    <button class="link-btn" type="button" id="seqReset">처음부터 다시</button>
+  </div>
+  <p class="caption">K-에듀파인 단계 명칭과 생략 가능 기준: 확인 필요</p>
+  <div class="foot"><span>학교회계 기초 연수</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" aria-label="12장">
+  <div class="kicker">전개 · 절차</div>
+  <h1 class="title">지출증빙 갖추기</h1>
+  <hr class="rule">
+  <p class="lead">모든 지출은 무엇을, 얼마에, 누구에게 지급했는지 보여 주는 증빙이 있어야 인정된다.</p>
+  <p class="hint">증빙에 무엇이 담겨야 할지 떠올린 뒤 눌러 보세요.</p>
+  <div class="body grid g3">
+    <button class="reveal big-answer" type="button" aria-expanded="false"><span class="tag" style="font-size:1.3rem">무엇을</span><span class="more">눌러서 펼치기</span><span class="back">품명</span></button>
+    <button class="reveal big-answer" type="button" aria-expanded="false"><span class="tag" style="font-size:1.3rem">얼마에</span><span class="more">눌러서 펼치기</span><span class="back">금액</span></button>
+    <button class="reveal big-answer" type="button" aria-expanded="false"><span class="tag" style="font-size:1.3rem">누구에게</span><span class="more">눌러서 펼치기</span><span class="back">거래처</span></button>
+  </div>
+  <p class="caption">증빙 종류별 인정 기준(카드매출전표 · 세금계산서 · 영수증 등): 확인 필요</p>
+  <div class="foot"><span>학교회계 기초 연수</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" aria-label="13장">
+  <div class="kicker">전개 · [참여]</div>
+  <h1 class="title">사례 판단 활동</h1>
+  <hr class="rule">
+  <p class="lead">모둠별로 3장의 퀴즈 사례를 다시 받아, 어떤 원칙과 절차에 맞거나 어긋나는지 판단해 발표한다.</p>
+  <p class="hint">활동을 마칠 때마다 체크하세요.</p>
+  <div class="body">
+    <ul class="checklist" data-checklist>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="num">01</span><span class="ttl">모둠 만들기</span><span class="desc">옆 사람과 모둠을 만든다.</span></span></label></li>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="num">02</span><span class="ttl">사례 카드 받기</span><span class="desc">3장의 퀴즈 사례를 모둠별로 받는다.</span></span></label></li>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="num">03</span><span class="ttl">원칙 찾기</span><span class="desc">어긋나는 원칙이 무엇인지 고른다.</span></span></label></li>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="num">04</span><span class="ttl">절차 확인</span><span class="desc">빠진 절차나 증빙이 있는지 찾는다.</span></span></label></li>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="num">05</span><span class="ttl">발표 · 정리</span><span class="desc">모둠별 판단을 짧게 발표한다.</span></span></label></li>
+    </ul>
+    <div class="count" aria-live="polite"></div>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide" aria-label="14장">
+  <div class="kicker">정리</div>
+  <h1 class="title">오늘 기억할 원칙 세 가지</h1>
+  <hr class="rule">
+  <p class="lead">모두 예산에, 목적대로, 절차와 증빙을 갖춰: 이 세 가지가 학교회계의 기본이다.</p>
+  <p class="hint">지킬 수 있는 원칙을 체크하고, 한 줄 다짐을 적어 보세요.</p>
+  <div class="body">
+    <ul class="checklist" data-checklist>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="ttl">모두 예산에</span><span class="desc">들어오고 나가는 돈은 빠짐없이 예산에 올린다.</span></span></label></li>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="ttl">목적대로</span><span class="desc">편성된 목적대로 쓰고, 바꿀 땐 전용 절차를 거친다.</span></span></label></li>
+      <li><label class="check"><input type="checkbox"><span class="box"></span><span><span class="ttl">절차와 증빙</span><span class="desc">품의부터 지급까지 절차를 지키고 증빙을 남긴다.</span></span></label></li>
+    </ul>
+    <div class="count" aria-live="polite"></div>
+
+    <div class="pledge">
+      <label for="pledgeInput">나의 한 줄 다짐</label>
+      <div class="row">
+        <input type="text" id="pledgeInput" maxlength="80" autocomplete="off" placeholder="예: 모든 지출에 증빙을 남기겠습니다.">
+        <button type="button" id="pledgeBtn">다짐 적기</button>
+      </div>
+      <div class="note">적은 내용은 이 화면에만 보이며, 저장하거나 전송하지 않습니다. 창을 닫으면 사라집니다.</div>
+      <div class="pledge-card" id="pledgeCard" aria-live="polite"><small>나의 다짐</small><span id="pledgeText"></span></div>
+    </div>
+  </div>
+  <div class="foot"><span>학교회계 기초 연수</span><span>14</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide qa" aria-label="15장">
+  <div class="top"><span>학교회계 기초 연수</span><span>정리</span></div>
+  <div class="center">
+    <span class="chip">Q &amp; A</span>
+    <h1>질의응답</h1>
+    <h2>궁금한 점을 함께 풀어 봅시다</h2>
+    <p class="ref">참고: 경북교육청 「2026학년도 공립학교회계 예산편성 기본지침」</p>
+  </div>
+  <div class="foot" style="justify-content:center;border-top:0"><span>학교회계 기초 연수</span></div>
+</section>
+
+<!-- 16: 확인 문제 -->
+<section class="slide" aria-label="확인 문제">
+  <div class="kicker">정리 · [참여]</div>
+  <h1 class="title">확인 문제</h1>
+  <hr class="rule">
+  <p class="hint">보기를 고르면 바로 해설이 나옵니다.</p>
+  <div class="body quiz">
+    <div class="qcard" data-q data-answer="0"
+         data-why="그 해 경비는 그 해 세입으로 충당한다. 이것이 회계연도 독립의 원칙입니다. 학교회계 회계연도는 매년 3월 1일에 시작해 다음 해 2월 말일에 끝납니다. (7장)">
+      <div class="qn">문제 1</div>
+      <div class="qt">“그 해 경비는 그 해 세입으로 충당한다.”는 어떤 원칙인가요?</div>
+      <div class="opts">
+        <button class="opt" type="button">① 회계연도 독립의 원칙</button>
+        <button class="opt" type="button">② 예산총계주의</button>
+        <button class="opt" type="button">③ 목적 외 사용 금지</button>
+      </div>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="qcard" data-q data-answer="1"
+         data-why="돈은 품의, 계약, 검수, 지출결의를 차례로 거친 뒤에야 지급됩니다. 품의(필요 요청) → 계약(업체 선정) → 검수(납품 확인) → 지출결의(지급 결정) → 지급(대금 지급). (11장)">
+      <div class="qn">문제 2</div>
+      <div class="qt">지출 절차의 순서로 옳은 것은 무엇인가요?</div>
+      <div class="opts">
+        <button class="opt" type="button">① 계약 → 품의 → 지출결의 → 검수 → 지급</button>
+        <button class="opt" type="button">② 품의 → 계약 → 검수 → 지출결의 → 지급</button>
+        <button class="opt" type="button">③ 품의 → 검수 → 계약 → 지급 → 지출결의</button>
+      </div>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="qcard" data-q data-answer="2"
+         data-why="모든 지출은 무엇을(품명), 얼마에(금액), 누구에게(거래처) 지급했는지 보여 주는 증빙이 있어야 인정됩니다. (12장)">
+      <div class="qn">문제 3</div>
+      <div class="qt">지출증빙이 보여 주어야 하는 것을 모두 고른 것은 무엇인가요?</div>
+      <div class="opts">
+        <button class="opt" type="button">① 품명, 금액</button>
+        <button class="opt" type="button">② 금액, 거래처</button>
+        <button class="opt" type="button">③ 품명, 금액, 거래처</button>
+      </div>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <button class="link-btn" type="button" id="quizReset">다시 풀기</button>
+  <div class="foot"><span>학교회계 기초 연수</span><span>확인 문제</span></div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="화면 이동">
+  <button type="button" id="prev">‹ 이전</button>
+  <div class="page" id="page" aria-live="polite"></div>
+  <button type="button" id="next">다음 ›</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  // 입력한 내용은 변수에만 두고, 저장소(localStorage 등)나 네트워크로 보내지 않습니다.
+
+  /* ---------- 화면 이동 ---------- */
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var page = document.getElementById("page");
+  var bar  = document.getElementById("bar");
+  var cur = 0;
+
+  function show(i){
+    if(i < 0 || i >= slides.length) return;
+    slides[cur].classList.remove("active");
+    cur = i;
+    slides[cur].classList.add("active");
+    prev.disabled = cur === 0;
+    next.disabled = cur === slides.length - 1;
+    page.textContent = (cur + 1) + " / " + slides.length;
+    bar.style.width = ((cur + 1) / slides.length * 100) + "%";
+    window.scrollTo(0, 0);
+  }
+  prev.addEventListener("click", function(){ show(cur - 1); });
+  next.addEventListener("click", function(){ show(cur + 1); });
+  document.addEventListener("keydown", function(e){
+    var t = e.target.tagName;
+    if(t === "INPUT" || t === "TEXTAREA") return;
+    if(e.key === "ArrowRight" || e.key === "PageDown") show(cur + 1);
+    if(e.key === "ArrowLeft"  || e.key === "PageUp")   show(cur - 1);
+  });
+  slides[0].classList.add("active");
+  show(0);
+
+  /* ---------- 눌러서 펼치기 ---------- */
+  document.querySelectorAll(".reveal").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+  });
+
+  /* ---------- 보기 고르면 바로 해설 (OX + 확인 문제) ---------- */
+  function setupChoice(box, answerOf, onDone){
+    var opts = Array.prototype.slice.call(box.querySelectorAll(".opt"));
+    var fb = box.querySelector(".feedback");
+    opts.forEach(function(o, idx){
+      o.addEventListener("click", function(){
+        if(box.dataset.done) return;
+        box.dataset.done = "1";
+        var ansIdx = answerOf(opts);
+        var right = idx === ansIdx;
+        opts.forEach(function(x){ x.disabled = true; });
+        opts[ansIdx].classList.add("correct");
+        if(!right) o.classList.add("wrong");
+        fb.innerHTML = "";
+        var v = document.createElement("span");
+        v.className = "verdict " + (right ? "good" : "bad");
+        v.textContent = right ? "정답입니다." : "정답은 " + opts[ansIdx].textContent.trim() + " 입니다.";
+        fb.appendChild(v);
+        fb.appendChild(document.createTextNode(box.dataset.why));
+        fb.classList.add("show");
+        if(onDone) onDone(right);
+      });
+    });
+  }
+  function resetChoice(box){
+    delete box.dataset.done;
+    box.querySelectorAll(".opt").forEach(function(x){
+      x.disabled = false; x.classList.remove("correct","wrong");
+    });
+    var fb = box.querySelector(".feedback");
+    fb.classList.remove("show"); fb.innerHTML = "";
+  }
+
+  document.querySelectorAll("[data-ox]").forEach(function(box){
+    setupChoice(box, function(opts){
+      var a = box.dataset.answer;
+      for(var i=0;i<opts.length;i++){ if(opts[i].textContent.trim() === a) return i; }
+      return 0;
+    });
+  });
+
+  var qBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-q]"));
+  var scoreEl = document.getElementById("score");
+  var answered = 0, correct = 0;
+  qBoxes.forEach(function(box){
+    setupChoice(box, function(){ return parseInt(box.dataset.answer, 10); }, function(right){
+      answered++; if(right) correct++;
+      if(answered === qBoxes.length){
+        scoreEl.textContent = qBoxes.length + "문제 중 " + correct + "문제를 맞혔습니다.";
+      }
+    });
+  });
+  document.getElementById("quizReset").addEventListener("click", function(){
+    qBoxes.forEach(resetChoice);
+    answered = 0; correct = 0; scoreEl.textContent = "";
+  });
+
+  /* ---------- 지출 절차 순서 맞히기 ---------- */
+  var steps = [
+    {name:"품의", sub:"필요 요청"},
+    {name:"계약", sub:"업체 선정"},
+    {name:"검수", sub:"납품 확인"},
+    {name:"지출결의", sub:"지급 결정"},
+    {name:"지급", sub:"대금 지급"}
+  ];
+  var mixed = [2, 0, 4, 1, 3]; // 섞은 순서(고정)
+  var seqTarget = document.getElementById("seqTarget");
+  var seqPool = document.getElementById("seqPool");
+  var seqMsg = document.getElementById("seqMsg");
+  var seqNext = 0;
+
+  function buildSeq(){
+    seqNext = 0;
+    seqTarget.innerHTML = '<span class="seq-empty">첫 단계는 무엇일까요?</span>';
+    seqPool.innerHTML = "";
+    seqMsg.textContent = "";
+    mixed.forEach(function(k){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "seq-btn"; b.textContent = steps[k].name;
+      b.addEventListener("click", function(){
+        if(k === seqNext){
+          if(seqNext === 0) seqTarget.innerHTML = "";
+          var slot = document.createElement("div");
+          slot.className = "seq-slot" + (k === steps.length - 1 ? " last" : "");
+          var bb = document.createElement("b"); bb.textContent = steps[k].name;
+          var sm = document.createElement("small"); sm.textContent = steps[k].sub;
+          slot.appendChild(bb); slot.appendChild(sm);
+          seqTarget.appendChild(slot);
+          b.remove();
+          seqNext++;
+          seqMsg.style.color = "var(--ok)";
+          seqMsg.textContent = seqNext === steps.length
+            ? "완성! 돈은 품의, 계약, 검수, 지출결의를 차례로 거친 뒤에야 지급된다."
+            : "맞습니다. 다음 단계는?";
+        } else {
+          b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+          seqMsg.style.color = "var(--no)";
+          seqMsg.textContent = "아직 아닙니다. 다음 단계를 다시 골라 보세요.";
+        }
+      });
+      seqPool.appendChild(b);
+    });
+  }
+  document.getElementById("seqReset").addEventListener("click", buildSeq);
+  buildSeq();
+
+  /* ---------- 체크리스트 ---------- */
+  document.querySelectorAll("[data-checklist]").forEach(function(list){
+    var boxes = Array.prototype.slice.call(list.querySelectorAll("input[type=checkbox]"));
+    var count = list.parentNode.querySelector(".count");
+    function update(){
+      var n = 0;
+      boxes.forEach(function(c){
+        c.closest(".check").classList.toggle("done", c.checked);
+        if(c.checked) n++;
+      });
+      count.textContent = n + " / " + boxes.length + (n === boxes.length ? " 모두 완료!" : "");
+    }
+    boxes.forEach(function(c){ c.addEventListener("change", update); });
+    update();
+  });
+
+  /* ---------- 한 줄 다짐 ---------- */
+  var pInput = document.getElementById("pledgeInput");
+  var pCard = document.getElementById("pledgeCard");
+  var pText = document.getElementById("pledgeText");
+  function savePledge(){
+    var v = pInput.value.trim();
+    if(!v){ pInput.focus(); return; }
+    pText.textContent = v;      // 화면에만 표시
+    pCard.classList.add("show");
+  }
+  document.getElementById("pledgeBtn").addEventListener("click", savePledge);
+  pInput.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); savePledge(); } });
+})();
+</script>
+</body>
+</html>
